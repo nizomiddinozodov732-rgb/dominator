@@ -1,0 +1,19 @@
+{% extends "chat/base.html" %}
+{% block title %}Kirish — Xabar{% endblock %}
+{% block body %}
+<div class="login-wrap">
+  <div class="theme-corner">{% include "chat/_theme_toggle.html" %}</div>
+  <form class="card login-card" method="post" action="{% url 'login' %}">
+    {% csrf_token %}
+    <div class="logo">Xabar</div>
+    <span class="mono">DO'STLAR DAVRASI</span>
+    <div class="field"><label for="name">Ism</label>
+      <input class="input" id="name" name="name" type="text" maxlength="32" autocomplete="nickname" placeholder="Ismingiz (admin uchun shart emas)" value="{{ name }}"></div>
+    <div class="field"><label for="pw">Parol</label>
+      <input class="input" id="pw" name="password" type="password" maxlength="128" autocomplete="current-password" placeholder="Parol" required></div>
+    {% if changed %}<p class="note-ok">Parol almashtirildi. Yangi parol bilan qayta kiring.</p>{% endif %}
+    <p class="error" role="alert">{{ error }}</p>
+    <button class="btn btn-primary" type="submit">Kirish</button>
+  </form>
+</div>
+{% endblock %}

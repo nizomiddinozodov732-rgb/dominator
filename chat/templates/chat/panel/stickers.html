@@ -1,0 +1,10 @@
+{% extends "chat/panel/base.html" %}{% load chat_tags %}{% block heading %}Stikerlar{% endblock %}
+{% block content %}
+<div class="toolbar"><a class="btn btn-primary btn-sm" href="{% url 'panel_sticker_new' %}">{% icon "plus" "sm" %}Yangi stiker</a></div>
+{% if items %}<div class="sticker-grid">{% for s in items %}
+<div class="card sticker-card"><img src="{% url 'sticker_file' s.stored_name %}" alt="{{ s.name }}"><b>{{ s.name }}</b>
+  <div class="row"><a class="btn btn-sm" href="{% url 'panel_sticker_rename' s.id %}">{% icon "pencil" "sm" %}Nomi</a>
+  <a class="btn btn-sm" href="{% url 'panel_sticker_image' s.id %}">{% icon "image" "sm" %}Rasm</a>
+  <a class="btn btn-sm btn-danger" href="{% url 'panel_sticker_delete' s.id %}">{% icon "trash" "sm" %}O'chirish</a></div></div>{% endfor %}</div>
+{% else %}<div class="card empty">Hozircha stikerlar yo'q.</div>{% endif %}
+{% endblock %}

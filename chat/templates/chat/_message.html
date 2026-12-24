@@ -1,0 +1,25 @@
+{% load static chat_tags %}{# Bitta xabar. Foydalanuvchi matni Django tomonidan avtomatik escape qilinadi. me_sid=None bo'lsa neytral (JavaScript "own" sinfini qo'shadi) #}
+<div class="msg{% if m.session_id == me_sid %} own{% endif %}" id="m{{ m.id }}" data-id="{{ m.id }}" data-sid="{{ m.session_id }}">
+  <span class="who">{{ m.name }}</span>
+  {% if m.deleted %}<div class="bubble deleted">Bu xabar o'chirilgan</div>
+  {% elif m.kind == "sticker" %}
+    {% if m.sticker %}<div class="bubble sticker"><img class="stk" src="{% url 'sticker_file' m.sticker.stored_name %}" alt="{{ m.sticker.name }}"></div>
+    {% else %}<div class="bubble deleted">Stiker o'chirilgan</div>{% endif %}
+  {% elif m.kind == "file" or m.kind == "voice" %}
+    {% if not m.file %}<div class="bubble deleted">Fayl o'chirilgan</div>
+    {% else %}
+    <div class="bubble media">
+      {% if m.kind == "voice" %}<audio src="{% url 'upload_file' m.file.stored_name %}" controls preload="metadata"></audio>
+      {% else %}{% with g=m.file.mime|mime_group %}
+        {% if g == "image" %}<a href="{% url 'upload_file' m.file.stored_name %}" target="_blank" rel="noopener"><img class="pic" src="{% url 'upload_file' m.file.stored_name %}" alt="{{ m.file.original_name }}" loading="lazy"></a>
+        {% elif g == "video" %}<video src="{% url 'upload_file' m.file.stored_name %}" controls preload="metadata" playsinline></video>
+        {% elif g == "audio" %}<audio src="{% url 'upload_file' m.file.stored_name %}" controls preload="metadata"></audio>
+        {% else %}<a class="filelink" href="{% url 'upload_file' m.file.stored_name %}" download="{{ m.file.original_name }}">{% icon "file" "lg" %}<span>{{ m.file.original_name }}<small>{{ m.file.size|filesize }}</small></span></a>{% endif %}
+      {% endwith %}{% endif %}
+      {% if m.text %}<div class="cap">{{ m.text }}</div>{% endif %}
+    </div>{% endif %}
+  {% else %}<div class="bubble">{{ m.text }}</div>{% endif %}
+  <div class="meta"><time datetime="{{ m.created_at|date:'c' }}">{{ m.created_at|date:"H:i" }}{% if m.edited_at and not m.deleted %} · tahrirlangan{% endif %}</time>
+    {% if not m.deleted %}<button class="icon-btn danger del" type="submit" form="delform" formaction="{% url 'message_delete' m.id %}" aria-label="Xabarni o'chirish" title="O'chirish">{% icon "trash" "sm" %}</button>{% endif %}
+  </div>
+</div>

@@ -1,0 +1,12 @@
+{% extends "chat/panel/base.html" %}{% load chat_tags %}{% block heading %}Fayllar{% endblock %}
+{% block content %}
+<div class="toolbar"><a class="btn btn-primary btn-sm" href="{% url 'panel_file_new' %}">{% icon "plus" "sm" %}Yangi fayl yuklash</a></div>
+{% if rows %}<div class="table-wrap"><table>
+<thead><tr><th>Nomi</th><th>Turi</th><th>Hajmi</th><th>Yuklagan</th><th>Sana</th><th>Xabar</th><th></th></tr></thead><tbody>
+{% for r in rows %}{% with f=r.f %}<tr><td class="wrap"><a href="{% url 'upload_file' f.stored_name %}">{{ f.original_name }}</a></td><td>{{ f.mime }}</td><td>{{ f.size|filesize }}</td>
+  <td>{{ f.uploader_name|default:"—" }}</td><td>{{ f.created_at|date:"d.m.Y H:i" }}</td><td>{% if r.message_id %}#{{ r.message_id }}{% else %}—{% endif %}</td>
+  <td class="act"><a class="btn btn-sm" href="{% url 'panel_file_rename' f.id %}">{% icon "pencil" "sm" %}Nomi</a>
+  <a class="btn btn-sm" href="{% url 'panel_file_replace' f.id %}">{% icon "file" "sm" %}Almashtirish</a>
+  <a class="btn btn-sm btn-danger" href="{% url 'panel_file_delete' f.id %}">{% icon "trash" "sm" %}O'chirish</a></td></tr>{% endwith %}{% endfor %}
+</tbody></table></div>{% else %}<div class="card empty">Hozircha fayllar yo'q.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% load static chat_tags %}<!doctype html>
+<html lang="uz"{% if theme %} data-theme="{{ theme }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Xabar{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'chat/style.css' %}">
+</head>
+<body class="{% block bodyclass %}{% endblock %}"{% block bodyattrs %}{% endblock %}>
+{% block body %}{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

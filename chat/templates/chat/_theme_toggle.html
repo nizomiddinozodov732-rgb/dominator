@@ -1,0 +1,9 @@
+{% load chat_tags %}{# Kun/tun tugmasi: JavaScriptsiz, kichik POST formasi. Cookie yo'q bo'lsa tizim sozlamasiga qarab CSS to'g'ri tugmani ko'rsatadi #}
+{% if theme == "light" %}
+<form method="post" action="{% url 'theme' %}" class="theme-form">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="theme" value="dark"><button class="icon-btn" type="submit" aria-label="Tun rejimiga o'tish" title="Kun/tun rejimi">{% icon "moon" %}</button></form>
+{% elif theme == "dark" %}
+<form method="post" action="{% url 'theme' %}" class="theme-form">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="theme" value="light"><button class="icon-btn" type="submit" aria-label="Kun rejimiga o'tish" title="Kun/tun rejimi">{% icon "sun" %}</button></form>
+{% else %}
+<form method="post" action="{% url 'theme' %}" class="theme-form tg-when-dark">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="theme" value="light"><button class="icon-btn" type="submit" aria-label="Kun rejimiga o'tish" title="Kun/tun rejimi">{% icon "sun" %}</button></form>
+<form method="post" action="{% url 'theme' %}" class="theme-form tg-when-light">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="theme" value="dark"><button class="icon-btn" type="submit" aria-label="Tun rejimiga o'tish" title="Kun/tun rejimi">{% icon "moon" %}</button></form>
+{% endif %}

@@ -1,0 +1,11 @@
+{% extends "chat/panel/base.html" %}{% block heading %}Statistika{% endblock %}
+{% block content %}
+<div class="stat-grid">
+  <div class="card stat"><span class="mono">ONLAYN SESSIYALAR</span><b>{{ stats.online }}</b></div>
+  <div class="card stat"><span class="mono">XABARLAR</span><b>{{ stats.messages }}</b></div>
+  <div class="card stat"><span class="mono">FAYLLAR</span><b>{{ stats.files }}</b></div>
+  <div class="card stat"><span class="mono">FAYLLAR HAJMI</span><b>{% load chat_tags %}{{ stats.bytes|filesize }}</b></div>
+  <div class="card stat"><span class="mono">STIKERLAR</span><b>{{ stats.stickers }}</b></div>
+  <div class="card stat"><span class="mono">PAROLLAR</span><b>{{ stats.passwords }}</b></div>
+</div>
+{% endblock %}

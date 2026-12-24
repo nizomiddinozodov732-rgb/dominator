@@ -1,0 +1,46 @@
+{% extends "chat/base.html" %}
+{% load chat_tags %}
+{% block title %}Boshqaruv paneli — Xabar{% endblock %}
+{% block body %}
+<div class="app" id="app">
+  <input type="checkbox" id="menu-toggle" class="menu-check sr" aria-hidden="true">
+  <aside class="sidebar">
+    <div class="side-head">
+      <div><div class="logo">Xabar</div><span class="mono">BOSHQARUV PANELI</span></div>
+      {% include "chat/_theme_toggle.html" %}
+    </div>
+    <div class="side-body">
+      <a class="nav-item" href="{% url 'chat' %}">{% icon "arrow-left" %}Chatga o'tish</a>
+      <span class="mono side-title">BO'LIMLAR</span>
+      <a class="nav-item{% if active == 'dashboard' %} active{% endif %}" href="{% url 'panel_dashboard' %}">{% icon "chart" %}Statistika</a>
+      <a class="nav-item{% if active == 'roles' %} active{% endif %}" href="{% url 'panel_roles' %}">{% icon "shield" %}Rol parollari</a>
+      <a class="nav-item{% if active == 'users' %} active{% endif %}" href="{% url 'panel_users' %}">{% icon "users" %}Foydalanuvchilar</a>
+      <a class="nav-item{% if active == 'passwords' %} active{% endif %}" href="{% url 'panel_passwords' %}">{% icon "key" %}Parollar</a>
+      <a class="nav-item{% if active == 'messages' %} active{% endif %}" href="{% url 'panel_messages' %}">{% icon "message" %}Xabarlar</a>
+      <a class="nav-item{% if active == 'stickers' %} active{% endif %}" href="{% url 'panel_stickers' %}">{% icon "sticker" %}Stikerlar</a>
+      <a class="nav-item{% if active == 'files' %} active{% endif %}" href="{% url 'panel_files' %}">{% icon "file" %}Fayllar</a>
+      <a class="nav-item{% if active == 'settings' %} active{% endif %}" href="{% url 'panel_settings' %}">{% icon "sliders" %}Sozlamalar</a>
+      <a class="nav-item{% if active == 'audit' %} active{% endif %}" href="{% url 'panel_audit' %}">{% icon "file-text" %}Audit jurnali</a>
+    </div>
+    <div class="profile">
+      <div class="profile-row">
+        <div class="avatar">{{ me.name|initials }}</div>
+        <div class="who"><b>{{ me.name }}</b><span>Admin</span></div>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="icon-btn" type="submit" aria-label="Chiqish" title="Chiqish">{% icon "log-out" %}</button></form>
+      </div>
+      <div class="note mono">{% icon "shield" "sm" %}SESSIYA HTTPONLY COOKIE</div>
+    </div>
+  </aside>
+  <label class="backdrop" for="menu-toggle"></label>
+  <main class="main">
+    <header class="topbar">
+      <label class="icon-btn menu-btn" for="menu-toggle" aria-label="Menyu" role="button" tabindex="0">{% icon "menu" %}</label>
+      <div class="t"><h1>{% block heading %}{% endblock %}</h1></div>
+    </header>
+    <div class="admin-main">
+      {% for kind, text in flashes %}<div class="flash flash-{{ kind }}" role="status">{{ text }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

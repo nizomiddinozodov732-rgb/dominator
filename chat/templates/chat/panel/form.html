@@ -1,0 +1,17 @@
+{% extends "chat/panel/base.html" %}{% block heading %}{{ title }}{% endblock %}
+{% block content %}
+<form class="card form-card" method="post"{% if multipart %} enctype="multipart/form-data"{% endif %}>
+  {% csrf_token %}
+  {% if note %}<p class="mono">{{ note }}</p>{% endif %}
+  {% for e in form.non_field_errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
+  {% for f in form %}
+    {% if f.field.widget.input_type == "checkbox" %}
+      <label class="checks">{{ f }} {{ f.label }}</label>
+    {% else %}
+      <div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}</div>
+    {% endif %}
+    {% for e in f.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
+  {% endfor %}
+  <div class="actions"><a class="btn" href="{% url back %}">Bekor qilish</a><button class="btn btn-primary" type="submit">{{ submit }}</button></div>
+</form>
+{% endblock %}

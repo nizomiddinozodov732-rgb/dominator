@@ -1,0 +1,9 @@
+{% extends "chat/panel/base.html" %}{% block heading %}Audit jurnali{% endblock %}
+{% block content %}
+<p class="mono">XAVFSIZLIK UCHUN FAQAT O'QILADI: TAHRIRLASH VA O'CHIRISH YO'Q</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Vaqt</th><th>Kim</th><th>Amal</th><th>Tafsilot</th><th>IP</th></tr></thead><tbody>
+{% for a in rows %}<tr><td>{{ a.ts|date:"d.m.Y H:i:s" }}</td><td>{{ a.actor }}</td><td>{{ a.action }}</td><td class="wrap">{{ a.detail }}</td><td>{{ a.ip }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if more %}<div class="toolbar"><a class="btn btn-sm" href="?before={{ more }}">Eskiroq yozuvlar</a></div>{% endif %}
+{% endblock %}

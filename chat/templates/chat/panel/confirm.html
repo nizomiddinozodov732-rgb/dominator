@@ -1,0 +1,7 @@
+{% extends "chat/panel/base.html" %}{% block heading %}Tasdiqlang{% endblock %}
+{% block content %}
+<form class="card form-card" method="post">{% csrf_token %}
+  <p>{{ text }}</p>
+  <div class="actions"><a class="btn" href="{% url back %}">Bekor qilish</a><button class="btn btn-danger" type="submit">{{ label }}</button></div>
+</form>
+{% endblock %}

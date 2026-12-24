@@ -1,0 +1,13 @@
+{% extends "chat/panel/base.html" %}{% load chat_tags %}{% block heading %}Xabarlar{% endblock %}
+{% block content %}
+<div class="toolbar"><a class="btn btn-primary btn-sm" href="{% url 'panel_message_new' %}">{% icon "plus" "sm" %}Yangi xabar</a></div>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Kim</th><th>Tur</th><th>Matn</th><th>Vaqt</th><th></th></tr></thead><tbody>
+{% for m in rows %}<tr><td>#{{ m.id }}</td><td>{{ m.name }}</td><td>{{ m.get_kind_display }}</td>
+  <td class="wrap">{% if m.deleted %}o'chirilgan{% elif m.kind == "sticker" %}[stiker]{% else %}{% if m.file %}[{{ m.file.original_name }}] {% endif %}{{ m.text|truncatechars:300 }}{% endif %}</td>
+  <td>{{ m.created_at|date:"d.m.Y H:i" }}</td>
+  <td class="act">{% if not m.deleted %}{% if m.kind == "text" or m.text %}<a class="btn btn-sm" href="{% url 'panel_message_edit' m.id %}">{% icon "pencil" "sm" %}Tahrirlash</a>{% endif %}
+    <a class="btn btn-sm btn-danger" href="{% url 'panel_message_delete' m.id %}">{% icon "trash" "sm" %}O'chirish</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if more %}<div class="toolbar"><a class="btn btn-sm" href="?before={{ more }}">Oldingi xabarlar</a></div>{% endif %}
+{% endblock %}

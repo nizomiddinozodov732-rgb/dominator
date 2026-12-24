@@ -1,0 +1,19 @@
+{% extends "chat/panel/base.html" %}{% load chat_tags %}{% block heading %}Foydalanuvchilar{% endblock %}
+{% block content %}
+<div class="toolbar"><a class="btn btn-sm" href="{% url 'panel_users' %}">Yangilash</a><span class="mono">FAQAT BLOKLASH, KICK VA MUTE</span></div>
+{% if items %}<div class="table-wrap"><table>
+<thead><tr><th>Ism</th><th>Rol</th><th>Parol izohi</th><th>Holat</th><th>Kirgan vaqt</th><th></th></tr></thead><tbody>
+{% for it in items %}{% with s=it.s %}<tr>
+  <td>{{ s.name }}</td><td>{% if s.password.role == "admin" %}Admin{% else %}A'zo{% endif %}</td><td>{{ s.password.label }}</td>
+  <td><span class="badge{% if not it.online %} neutral{% endif %}">{% if it.online %}onlayn{% else %}offlayn{% endif %}</span>
+      {% if s.muted %}<span class="badge danger">ovozsiz</span>{% endif %}{% if s.password.blocked %}<span class="badge danger">bloklangan</span>{% endif %}</td>
+  <td>{{ s.created_at|date:"d.m.Y H:i" }}</td>
+  <td class="act">{% if it.self %}<span class="mono">SIZ</span>{% else %}
+    {% if s.muted %}<form class="inline" method="post" action="{% url 'panel_user_action' s.id 'unmute' %}">{% csrf_token %}<button class="btn btn-sm" type="submit">{% icon "volume-x" "sm" %}Ovozni yoqish</button></form>
+    {% else %}<form class="inline" method="post" action="{% url 'panel_user_action' s.id 'mute' %}">{% csrf_token %}<input class="input sm" name="reason" maxlength="120" placeholder="Sabab" aria-label="Mute sababi"><button class="btn btn-sm" type="submit">{% icon "volume-x" "sm" %}Mute</button></form>{% endif %}
+    {% if it.online %}<form class="inline" method="post" action="{% url 'panel_user_action' s.id 'kick' %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Kick</button></form>{% endif %}
+    {% if s.password.blocked %}<form class="inline" method="post" action="{% url 'panel_user_action' s.id 'unblock' %}">{% csrf_token %}<button class="btn btn-sm" type="submit">{% icon "check" "sm" %}Blokdan chiqarish</button></form>
+    {% else %}<form class="inline" method="post" action="{% url 'panel_user_action' s.id 'block' %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">{% icon "ban" "sm" %}Bloklash</button></form>{% endif %}
+  {% endif %}</td></tr>{% endwith %}{% endfor %}
+</tbody></table></div>{% else %}<div class="card empty">So'nggi 12 soatda kirgan foydalanuvchi yo'q.</div>{% endif %}
+{% endblock %}

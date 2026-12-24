@@ -1,0 +1,16 @@
+{% extends "chat/panel/base.html" %}{% load chat_tags %}{% block heading %}Rol parollari{% endblock %}
+{% block content %}
+<form class="card form-card" method="post">{% csrf_token %}<input type="hidden" name="role" value="admin">
+  <h2>Admin paroli</h2><p class="mono">SHU PAROL BILAN KIRGANLAR (SIZ HAM) QAYTA KIRISHI KERAK</p>
+  {% for e in admin_form.password.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
+  <div class="field"><label for="{{ admin_form.password.id_for_label }}">Yangi parol</label>{{ admin_form.password }}</div>
+  <div class="actions"><button class="btn btn-primary" type="submit">Saqlash</button></div>
+</form>
+<form class="card form-card" method="post" id="user-pw">{% csrf_token %}<input type="hidden" name="role" value="user">
+  <h2>Barcha oddiy foydalanuvchilar uchun umumiy parol</h2>
+  <p class="mono">{% if shared %}HOZIR BELGILANGAN ({{ shared.status|upper }}). ALMASHTIRSANGIZ, ESKI PAROL BILAN KIRGANLAR UZILADI{% else %}HALI BELGILANMAGAN. BELGILANSA, HAMMA SHU PAROL + O'Z ISMI BILAN KIRADI{% endif %}</p>
+  {% for e in user_form.password.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
+  <div class="field"><label for="{{ user_form.password.id_for_label }}">Yangi parol</label>{{ user_form.password }}</div>
+  <div class="actions"><button class="btn btn-primary" type="submit">Saqlash</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "chat/base.html" %}
+{% load static chat_tags %}
+{% block title %}Umumiy chat — Xabar{% endblock %}
+{% block bodyattrs %} data-sid="{{ me.sid }}" data-name="{{ me.name }}" data-oldest="{{ oldest|default_if_none:'' }}" data-has-more="{{ has_more|yesno:'1,0' }}"{% endblock %}
+{% block body %}
+{% icon_sprite %}
+<div class="app" id="app">
+  <input type="checkbox" id="menu-toggle" class="menu-check sr" aria-hidden="true">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">
+      <div><div class="logo">Xabar</div><span class="mono">DO'STLAR DAVRASI</span></div>
+      {% include "chat/_theme_toggle.html" %}
+    </div>
+    <div class="side-body">
+      <span class="mono side-title">XONALAR</span>
+      <a class="room active" href="{% url 'chat' %}">{% icon "hash" %}Umumiy chat<span class="badge">faol</span></a>
+      {% if me.role == "admin" %}
+      <span class="mono side-title">BOSHQARUV</span>
+      <a class="nav-item" href="{% url 'panel_dashboard' %}">{% icon "shield" %}Boshqaruv paneli</a>
+      {% endif %}
+      <span class="mono side-title" id="online-title">ONLAYN · 0</span>
+      <div id="online-list"><div class="empty">Hozircha hech kim onlayn emas.</div></div>
+    </div>
+    <div class="profile">
+      <div class="profile-row">
+        <div class="avatar">{{ me.name|initials }}</div>
+        <div class="who"><b>{{ me.name }}</b><span>{% if me.role == "admin" %}Admin{% else %}A'zo{% endif %}</span></div>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="icon-btn" type="submit" aria-label="Chiqish" title="Chiqish">{% icon "log-out" %}</button></form>
+      </div>
+      <div class="note mono">{% icon "shield" "sm" %}SESSIYA HTTPONLY COOKIE</div>
+    </div>
+  </aside>
+  <label class="backdrop" for="menu-toggle"></label>
+
+  <main class="main">
+    <header class="topbar">
+      <label class="icon-btn menu-btn" for="menu-toggle" aria-label="Menyu" role="button" tabindex="0">{% icon "menu" %}</label>
+      {% icon "hash" "lg" %}
+      <div class="t"><h1>Umumiy chat</h1><span class="mono">REAL VAQTLI · BARCHA A'ZOLAR</span></div>
+      <button class="icon-btn accent js-only" type="button" id="head-audio" aria-label="Audio qo'ng'iroq" title="Audio qo'ng'iroq" hidden>{% icon "phone" %}</button>
+      <button class="icon-btn accent js-only" type="button" id="head-video" aria-label="Video qo'ng'iroq" title="Video qo'ng'iroq" hidden>{% icon "video" %}</button>
+    </header>
+
+    <div class="messages" id="messages" aria-live="polite">
+      <div id="head" class="head">
+        {% if has_more %}<a class="btn btn-sm older" id="older" href="?before={{ oldest }}">Oldingi xabarlar</a>
+        {% else %}<div class="mono start">SUHBAT BOSHI</div>{% endif %}
+      </div>
+      <div class="msg-list" id="msg-list">{% for m in messages %}{% include "chat/_message.html" %}{% endfor %}</div>
+      {% if is_older_page %}<div class="head"><a class="btn btn-sm" href="{% url 'chat' %}">Eng yangi xabarlar</a></div>{% endif %}
+    </div>
+
+    <div class="typing" id="typing"></div>
+    <div class="composer-wrap">
+      {% for kind, text in flashes %}<div class="muted-banner flash-{{ kind }}" role="alert">{{ text }}</div>{% endfor %}
+      {% if me.muted %}
+      <div class="muted-banner" id="muted-banner">Siz ovozsiz qilingansiz{% if me.mute_reason %}: {{ me.mute_reason }}{% endif %}. Xabar yoza olmaysiz.</div>
+      {% else %}
+      <div class="muted-banner" id="muted-banner" hidden></div>
+      <form class="composer-form" id="composer" method="post" action="{% url 'send' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="composer">
+          <details class="tool"><summary class="icon-btn" aria-label="Fayl yuborish" title="Fayl yuborish">{% icon "paperclip" %}</summary>
+            <div class="pop pop-file"><input class="input" type="file" name="file" id="file-input"><span class="mono">TANLANGACH «YUBORISH» TUGMASINI BOSING (MATN — IZOH)</span></div></details>
+          <details class="tool"><summary class="icon-btn" aria-label="Stikerlar" title="Stikerlar">{% icon "sticker" %}</summary>
+            <div class="pop stickers">{% for s in stickers %}<button type="submit" name="sticker" value="{{ s.id }}" aria-label="{{ s.name }}" title="{{ s.name }}"><img src="{% url 'sticker_file' s.stored_name %}" alt="{{ s.name }}"></button>{% empty %}<div class="empty">Hozircha stikerlar yo'q. Admin yuklaydi.</div>{% endfor %}</div></details>
+          <details class="tool"><summary class="icon-btn" aria-label="Emoji" title="Emoji">{% icon "smile" %}</summary>
+            <div class="pop">{% for e in emojis %}<button type="submit" name="emoji" value="{{ e }}" data-emoji="{{ e }}" aria-label="{{ e }}">{{ e }}</button>{% endfor %}</div></details>
+          <textarea name="text" id="text" rows="1" maxlength="{{ max_message_len }}" placeholder="Xabar yozing..." aria-label="Xabar matni"></textarea>
+          <button class="icon-btn js-only" type="button" id="mic-btn" aria-label="Ovozli xabar" title="Ovozli xabar" hidden>{% icon "mic" %}</button>
+          <button class="send" type="submit" aria-label="Yuborish">{% icon "send" %}</button>
+        </div>
+        <div class="recording-bar" id="rec-bar" hidden>
+          <button class="icon-btn danger" type="button" id="rec-cancel" aria-label="Bekor qilish">{% icon "x" %}</button>
+          <div class="recording"><span class="dot"></span>Yozilmoqda <span class="mono" id="rec-time">0:00</span></div>
+          <button class="send" type="button" id="rec-send" aria-label="Ovozli xabarni yuborish">{% icon "send" %}</button>
+        </div>
+      </form>
+      <span class="mono hint">ENTER — YUBORISH · SHIFT+ENTER — YANGI QATOR</span>
+      {% endif %}
+      <form id="delform" method="post">{% csrf_token %}</form>
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'chat/js/chat.js' %}" defer></script>
+<script src="{% static 'chat/js/voice.js' %}" defer></script>
+<script src="{% static 'chat/js/call.js' %}" defer></script>
+{% endblock %}
